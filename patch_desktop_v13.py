@@ -39,7 +39,7 @@ rep("from PySide6.QtCore import Qt, QThread, Signal, QSettings, QUrl, QTimer\n",
 rep("APP_VERSION = 'Portable Windows Desktop 1.2'",
     "APP_VERSION = 'Portable Windows Desktop 1.3'", "version")
 rep(
-    "        self._set_status('Window ready. Initializing the 3D viewport…')\n        # Build the native VTK widget after the window has been shown. This keeps\n        # the desktop UI responsive and visible while the 3D renderer initializes.\n        QTimer.singleShot(350, self._setup_viewport)\n",
+    "        self._set_status('Window ready. Initializing the 3D viewport…')\n        # Initialize VTK only after the main window is shown, so the rest of the\n        # desktop interface appears immediately and remains usable if VTK fails.\n        QTimer.singleShot(350, self._setup_viewport)\n",
     "        self._set_status('Ready. Choose your Rivals installation folder to begin.')\n        self.log('Safe startup: the 3D backend is paused. Click Start 3D viewport when ready.')\n",
     "disable automatic viewport startup",
 )
