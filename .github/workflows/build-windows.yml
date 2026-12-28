@@ -70,9 +70,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NFS-Rivals-World-Builder-Windows-x64
-          path: |
-            NFS_Rivals_World_Builder_Windows_x64.zip
-            src/dist/NFS Rivals World Builder/
+          path: NFS_Rivals_World_Builder_Windows_x64.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
