@@ -1,0 +1,42 @@
+name: Publish existing Windows build as one ZIP
+
+on:
+  push:
+    branches: [ publish-single-release ]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the already successful Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-Windows-x64
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52289306562
+          path: release
+
+      - name: Verify the single application ZIP exists
+        shell: bash
+        run: |
+          test -s release/NFS_Rivals_World_Builder_Windows_x64.zip
+          file release/NFS_Rivals_World_Builder_Windows_x64.zip
+          unzip -tq release/NFS_Rivals_World_Builder_Windows_x64.zip
+
+      - name: Publish one direct-download release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-portable-single-file
+          name: NFS Rivals World Builder — Windows Portable
+          body: |
+            Single-file portable Windows x64 build.
+
+            Download NFS_Rivals_World_Builder_Windows_x64.zip, extract it, and run "NFS Rivals World Builder.exe".
+            Keep the _internal folder and RivalsDataExtractor.exe beside the main executable.
+          files: release/NFS_Rivals_World_Builder_Windows_x64.zip
+          fail_on_unmatched_files: true
