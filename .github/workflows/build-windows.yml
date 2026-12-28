@@ -33,6 +33,10 @@ jobs:
           Expand-Archive -LiteralPath "$PWD\source_bundle.zip" -DestinationPath "$PWD\src" -Force
           if (!(Test-Path "$PWD\src\desktop_app.py")) { throw "desktop_app.py was not extracted." }
 
+      - name: Patch desktop startup and set version 1.2
+        run: python patch_desktop_v12.py src/desktop_app.py
+
+
       - name: Install dependencies
         working-directory: src
         run: |
