@@ -207,8 +207,8 @@ jobs:
       - name: Publish single-file GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-portable-2026-12-28
-          name: NFS Rivals World Builder — Windows Portable
+          tag_name: windows-portable-fixed-v1.2
+          name: NFS Rivals World Builder — Windows Portable v1.2
           body: |
             Portable Windows x64 build of NFS Rivals World Builder.
             
