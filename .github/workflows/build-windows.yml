@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -199,3 +199,16 @@ jobs:
             release_parts/README_DOWNLOAD.txt
           compression-level: 0
           retention-days: 30
+
+      - name: Publish single-file GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-portable-2026-12-28
+          name: NFS Rivals World Builder — Windows Portable
+          body: |
+            Portable Windows x64 build of NFS Rivals World Builder.
+            
+            Download the single ZIP asset, extract it, and run "NFS Rivals World Builder.exe".
+            Keep the _internal folder and RivalsDataExtractor.exe alongside the main executable.
+          files: NFS_Rivals_World_Builder_Windows_x64.zip
+          fail_on_unmatched_files: true
