@@ -66,11 +66,136 @@ jobs:
           '@ | Set-Content -Encoding UTF8 "$app\README_PORTABLE.txt"
           Compress-Archive -Path "$app\*" -DestinationPath "$PWD\NFS_Rivals_World_Builder_Windows_x64.zip" -CompressionLevel Optimal -Force
 
-      - name: Upload finished Windows application
+      - name: Split portable ZIP into small download parts
+        shell: pwsh
+        run: |
+          $source = "$PWD\NFS_Rivals_World_Builder_Windows_x64.zip"
+          $outDir = "$PWD\release_parts"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $chunkSize = 45MB
+          $stream = [System.IO.File]::OpenRead($source)
+          try {
+            $index = 1
+            while ($stream.Position -lt $stream.Length) {
+              $remaining = $stream.Length - $stream.Position
+              $size = [int][Math]::Min($chunkSize, $remaining)
+              $buffer = New-Object byte[] $size
+              $read = $stream.Read($buffer, 0, $size)
+              if ($read -ne $size) { throw "Could not read a complete ZIP part." }
+              $name = "NFS_Rivals_World_Builder.part{0:D2}" -f $index
+              [System.IO.File]::WriteAllBytes((Join-Path $outDir $name), $buffer)
+              $index++
+            }
+          } finally { $stream.Dispose() }
+          if ($index -ne 10) { throw "Expected 9 parts, created $($index - 1)." }
+          $bat = @'
+          @echo off
+          setlocal
+          cd /d "%~dp0"
+          set "OUT=NFS_Rivals_World_Builder_Windows_x64.zip"
+          if exist "%OUT%" del "%OUT%"
+          copy /b "NFS_Rivals_World_Builder.part01"+"NFS_Rivals_World_Builder.part02"+"NFS_Rivals_World_Builder.part03"+"NFS_Rivals_World_Builder.part04"+"NFS_Rivals_World_Builder.part05"+"NFS_Rivals_World_Builder.part06"+"NFS_Rivals_World_Builder.part07"+"NFS_Rivals_World_Builder.part08"+"NFS_Rivals_World_Builder.part09" "%OUT%" >nul
+          if errorlevel 1 (
+            echo ERROR: Could not combine the parts. Make sure all 9 parts are in this folder.
+            pause
+            exit /b 1
+          )
+          echo Successfully created %OUT%
+          echo You can now extract it with Windows Extract All.
+          pause
+          '@
+          Set-Content -Path (Join-Path $outDir "JOIN_PARTS.bat") -Value $bat -Encoding ASCII
+          $readme = @'
+          NFS Rivals World Builder — Windows x64
+          
+          1. Download all 9 part artifacts and extract each artifact ZIP.
+          2. Place the 9 files named NFS_Rivals_World_Builder.part01 through part09 in one folder.
+          3. Place JOIN_PARTS.bat in that folder and run it.
+          4. Extract NFS_Rivals_World_Builder_Windows_x64.zip.
+          5. Run NFS Rivals World Builder.exe. Keep the _internal folder and RivalsDataExtractor.exe beside it.
+          
+          Select the main NFS Rivals install folder (the one containing NFS14.exe and Data\layout.toc), not the Data folder.
+          '@
+          Set-Content -Path (Join-Path $outDir "README_DOWNLOAD.txt") -Value $readme -Encoding UTF8
+
+      - name: Upload release part 01
         uses: actions/upload-artifact@v4
         with:
-          name: NFS-Rivals-World-Builder-Windows-x64
-          path: NFS_Rivals_World_Builder_Windows_x64.zip
-          if-no-files-found: error
+          name: NFS-Rivals-World-Builder-part-01
+          path: release_parts/NFS_Rivals_World_Builder.part01
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-02
+          path: release_parts/NFS_Rivals_World_Builder.part02
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-03
+          path: release_parts/NFS_Rivals_World_Builder.part03
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 04
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-04
+          path: release_parts/NFS_Rivals_World_Builder.part04
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 05
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-05
+          path: release_parts/NFS_Rivals_World_Builder.part05
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 06
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-06
+          path: release_parts/NFS_Rivals_World_Builder.part06
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 07
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-07
+          path: release_parts/NFS_Rivals_World_Builder.part07
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 08
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-08
+          path: release_parts/NFS_Rivals_World_Builder.part08
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload release part 09
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-part-09
+          path: release_parts/NFS_Rivals_World_Builder.part09
+          compression-level: 0
+          retention-days: 30
+
+      - name: Upload joining instructions
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFS-Rivals-World-Builder-join-files
+          path: |
+            release_parts/JOIN_PARTS.bat
+            release_parts/README_DOWNLOAD.txt
           compression-level: 0
           retention-days: 30
