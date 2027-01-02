@@ -2,6 +2,9 @@ import ast
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+
 path = Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
 tree = ast.parse(source, filename=str(path))
