@@ -8,6 +8,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QPushButton, QLabel, QSplitter, QTabWidget
 
 source_path = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(source_path.parent))
 spec = importlib.util.spec_from_file_location("rivals_desktop_app_smoke", source_path)
 if spec is None or spec.loader is None:
     raise RuntimeError("Unable to load desktop_app.py")
