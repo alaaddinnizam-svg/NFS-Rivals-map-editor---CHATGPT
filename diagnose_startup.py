@@ -20,7 +20,7 @@ def show_node(node, label):
 for node in tree.body:
     if isinstance(node, ast.ClassDef):
         print("CLASS:", node.name, "line", node.lineno)
-        if node.name.lower() in {"mainwindow", "mainwindow"}:
+        if node.name.lower() in {"worldbuilder", "mainwindow"}:
             for item in node.body:
                 if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name in {
                     "__init__", "_build_ui", "_build_menus", "_setup_viewport", "log", "closeEvent"
