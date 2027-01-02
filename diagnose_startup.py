@@ -10,6 +10,11 @@ source = path.read_text(encoding="utf-8")
 tree = ast.parse(source, filename=str(path))
 lines = source.splitlines()
 
+print("=== TOP-LEVEL IMPORTS ===")
+for line in lines[:114]:
+    if line.startswith(("import ", "from ")):
+        print(line)
+
 print("=== SOURCE METADATA ===")
 for line in lines:
     if line.startswith("APP_VERSION"):
