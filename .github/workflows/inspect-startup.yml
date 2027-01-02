@@ -1,0 +1,29 @@
+name: Inspect black-screen startup
+on:
+  push:
+    branches: [ inspect-black-window ]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reconstruct exact desktop source bundle
+        shell: pwsh
+        run: |
+          $parts = Get-ChildItem -Path "bundle.part*" | Sort-Object Name
+          $encoded = [String]::Concat([string[]]@($parts | ForEach-Object { (Get-Content $_.FullName -Raw).Trim() }))
+          $zipBytes = [Convert]::FromBase64String($encoded)
+          [IO.File]::WriteAllBytes("$PWD\source_bundle.zip", $zipBytes)
+          Expand-Archive -LiteralPath "$PWD\source_bundle.zip" -DestinationPath "$PWD\src" -Force
+          if (!(Test-Path "$PWD\src\desktop_app.py")) { throw "desktop_app.py missing" }
+      - name: Apply exact v1.2 and v1.3 patches
+        run: |
+          python patch_desktop_v12.py src/desktop_app.py
+          python patch_desktop_v13.py src/desktop_app.py
+      - name: Inspect startup implementation
+        run: python diagnose_startup.py src/desktop_app.py
