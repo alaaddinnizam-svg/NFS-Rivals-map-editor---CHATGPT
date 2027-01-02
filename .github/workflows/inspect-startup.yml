@@ -32,6 +32,12 @@ jobs:
           python -m pip install PySide6 Pillow
       - name: Run Windows Qt startup smoke test
         run: python runtime_smoke.py src/desktop_app.py
+      - name: Run native Windows Qt startup smoke test with software rendering
+        env:
+          QT_QPA_PLATFORM: windows
+          QT_OPENGL: software
+          QT_QUICK_BACKEND: software
+        run: python runtime_smoke.py src/desktop_app.py
       - name: Upload Qt screenshot
         uses: actions/upload-artifact@v4
         with:
